@@ -15,7 +15,7 @@ import MessageSelectionBar from '@/components/chat/MessageSelectionBar';
 import VoiceCallControls from '@/components/chat/VoiceCallControls';
 import ChevronLeftIcon from '@/components/icons/ChevronLeftIcon';
 import { profilePath } from '@/utils';
-import { canCall } from '@/utils/voiceCall';
+import { canCall } from '@/lib/voiceCall';
 
 export default function ChatRoom({ roomId }: { roomId: string }) {
   const { myId, messages, hasEarlier, loadEarlier, exists } =

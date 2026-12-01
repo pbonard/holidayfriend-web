@@ -1,4 +1,5 @@
 import { CITIES_BY_COUNTRY, COUNTRIES } from '@/constants/cities';
+import { CITY_COORDINATES } from '@/constants/cityCoordinates';
 import type { AuthorBasedIn, Place } from '@/types/post';
 
 // the city search of the post form's places and the explore screen, over the cities of CITIES_BY_COUNTRY
@@ -22,7 +23,7 @@ export type CityOption = Place & {
 };
 
 // every city we have, as "City, Country"
-const OPTIONS: CityOption[] = COUNTRIES.flatMap(({ code, name }) =>
+export const CITY_OPTIONS: CityOption[] = COUNTRIES.flatMap(({ code, name }) =>
   (CITIES_BY_COUNTRY[code] ?? []).map((city) => ({
     country: code,
     city,
@@ -47,6 +48,11 @@ export function basedInLabel({ country, city }: AuthorBasedIn) {
   return city ? `${city}, ${countryName(country)}` : countryName(country);
 }
 
+// where the city is, [latitude, longitude], for the explore globe
+export function cityCoordinates({ country, city }: Place) {
+  return CITY_COORDINATES[country]?.[city];
+}
+
 export function samePlace(a: Place, b: Place) {
   return a.country === b.country && a.city === b.city;
 }
@@ -68,7 +74,7 @@ export function searchCities(
     if (`${option.cityKey}, ${option.countryKey}`.includes(key)) return 3;
     return -1;
   };
-  return OPTIONS.map((option) => ({ option, rank: rank(option) }))
+  return CITY_OPTIONS.map((option) => ({ option, rank: rank(option) }))
     .filter(
       ({ option, rank }) =>
         rank >= 0 && !exclude.some((place) => samePlace(place, option)),

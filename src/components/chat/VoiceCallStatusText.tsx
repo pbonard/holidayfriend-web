@@ -3,7 +3,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
 import VoiceCallElapsedTime from '@/components/chat/VoiceCallElapsedTime';
-import type { VoiceCallState } from '@/utils/voiceCall';
+import type { VoiceCallState } from '@/lib/voiceCall';
 
 type VoiceCallStatusProps = {
   // the other person's

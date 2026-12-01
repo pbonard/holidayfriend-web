@@ -5,7 +5,7 @@ import {
   startVoiceCall,
   type VoiceCallActions,
   type VoiceCallState,
-} from '@/utils/voiceCall';
+} from '@/lib/voiceCall';
 
 // how long why a call ended is shown
 const ERROR_MS = 8 * 1000;

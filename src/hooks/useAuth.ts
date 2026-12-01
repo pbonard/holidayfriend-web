@@ -16,7 +16,7 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import { clearMedia } from '@/db/media';
 import { clearChats } from '@/db/message';
 import { forgetPending } from '@/db/pending';
-import { clearDrafts } from '@/utils/chatDraft';
+import { clearDrafts } from '@/db/chatDraft';
 
 export function useSignInWithGoogle() {
   return useMutation({

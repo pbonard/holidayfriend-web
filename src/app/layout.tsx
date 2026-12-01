@@ -10,7 +10,7 @@ import {
   surfaceMarker,
 } from "@/styles/tokens.stylex";
 import Providers from "@/components/Providers";
-import { SIDEBAR_SCRIPT } from "@/utils/sidebar";
+import { SIDEBAR_SCRIPT } from "@/db/sidebar";
 import "@/styles/globals.css";
 import "@/styles/stylex.css";
 
