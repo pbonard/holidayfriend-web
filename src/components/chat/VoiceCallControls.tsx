@@ -5,7 +5,7 @@ import VoiceCallStatusText from '@/components/chat/VoiceCallStatusText';
 import MicIcon from '@/components/icons/MicIcon';
 import MicOffIcon from '@/components/icons/MicOffIcon';
 import PhoneIcon from '@/components/icons/PhoneIcon';
-import type { VoiceCallState } from '@/utils/voiceCall';
+import type { VoiceCallState } from '@/lib/voiceCall';
 
 type VoiceCallControlsProps = {
   // the other person's

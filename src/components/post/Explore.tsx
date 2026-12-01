@@ -17,7 +17,7 @@ import CreatePostCard from '@/components/post/CreatePostCard';
 import PostCard from '@/components/post/PostCard';
 import RoleTabs from '@/components/RoleTabs';
 import { explorePath, placeFromPath, placeLabel } from '@/utils/citySearch';
-import { readLastExplored, saveLastExplored } from '@/utils/lastExplored';
+import { readLastExplored, saveLastExplored } from '@/db/lastExplored';
 
 function roleOf(value: string | null): PostRole | undefined {
   return value === 'local' || value === 'traveler' ? value : undefined;
@@ -119,7 +119,9 @@ export default function Explore() {
     </>
   );
   // a new city is a new page to go back from, keeping the tab
-  const search = <CitySearch onPick={(next) => show(next, role, true)} />;
+  const search = (
+    <CitySearch globe current={place} onPick={(next) => show(next, role, true)} />
+  );
   const tabs = (
     <RoleTabs
       role={role}

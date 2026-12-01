@@ -25,7 +25,7 @@ import {
 } from '@/db/pending';
 import { useMyProfileBrief } from '@/hooks/useProfile';
 import type { MessagingResponse, ChatPreview, MediaType } from '@/types/chat';
-import { saveDraft } from '@/utils/chatDraft';
+import { saveDraft } from '@/db/chatDraft';
 import {
   getCursor,
   getDeviceId,

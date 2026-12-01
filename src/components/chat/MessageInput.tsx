@@ -20,7 +20,7 @@ import ImageIcon from '@/components/icons/ImageIcon';
 import MicIcon from '@/components/icons/MicIcon';
 import SendIcon from '@/components/icons/SendIcon';
 import { fitToContent } from '@/utils';
-import { readDraft, saveDraft, subscribeDraft } from '@/utils/chatDraft';
+import { readDraft, saveDraft, subscribeDraft } from '@/db/chatDraft';
 import { checkFiles } from '@/utils/file';
 
 // whether the browser can record never changes: read once it's in the browser, none while prerendering
@@ -33,7 +33,7 @@ function subscribeNothing() {
 // and videos, shown in the input's place until they're sent, each with an × to take it off. as on
 // mobile: the photos as one message, the videos as another, the text as its own. what's sent is cleared at once and
 // shows at the end of the chat as pending (db/pending), not sent with a retry when it fails. the text being written is
-// kept per chat through a reload (utils/chatDraft)
+// kept per chat through a reload (db/chatDraft)
 export default function MessageInput({
   roomId,
   name,

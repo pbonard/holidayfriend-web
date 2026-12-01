@@ -18,7 +18,7 @@ import {
   isSidebarCollapsed,
   setSidebarCollapsed,
   subscribeSidebar,
-} from '@/utils/sidebar';
+} from '@/db/sidebar';
 
 // the collapsed look comes from <html data-sidebar="collapsed"> (the when.ancestor keys below): that attribute is set before the
 // first paint, this component's state only once react has loaded, so the state is only for the toggle's label

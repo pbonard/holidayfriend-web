@@ -3,7 +3,7 @@ import { keepMedia } from '@/db/media';
 import { saveSentMessage } from '@/db/message';
 import { query, transaction } from '@/db/sqlite';
 import type { MediaType, MessagingResponse } from '@/types/chat';
-import { compressImage } from '@/utils/compressImage';
+import { compressImage } from '@/lib/media';
 
 export type PendingContentType = 'text' | MediaType;
 
