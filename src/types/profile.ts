@@ -44,3 +44,11 @@ export interface ProfileBrief {
   basedInCountry: string;
   basedInCity: string;
 }
+
+// another person's name and city as anyone sees them: who a chat is with
+export interface PublicProfileBrief {
+  id: string;
+  name: string;
+  // as much as they show, null when they show neither
+  basedIn: AuthorBasedIn | null;
+}

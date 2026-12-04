@@ -4,7 +4,7 @@ import Link from 'next/link';
 import * as stylex from '@stylexjs/stylex';
 import { isBlockEvent, previewOf } from '@/db/message';
 import { useMyId } from '@/hooks/useChat';
-import { useGetProfile } from '@/hooks/useProfile';
+import { useGetProfileBrief } from '@/hooks/useProfile';
 import { auth } from '@/styles/tokens.stylex';
 import type { ChatPreview } from '@/types/chat';
 import { chatPath } from '@/utils';
@@ -23,7 +23,7 @@ type ChatPreviewItemProps = {
 // their profile's, from holidayfriend-server: my-server's chat doesn't know holidayfriend's names
 export default function ChatPreviewItem({ preview, open, now }: ChatPreviewItemProps) {
   const myId = useMyId();
-  const profile = useGetProfile(preview.roomId);
+  const profile = useGetProfileBrief(preview.roomId);
   const name = profile.data?.name || (profile.isPending ? '' : 'Someone');
   const initial = name.trim().charAt(0).toUpperCase() || '?';
   const sent = timeOfId(preview.last.id);

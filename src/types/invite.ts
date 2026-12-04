@@ -4,6 +4,8 @@ import type { AuthorBasedIn } from '@/types/post';
 export interface SendInviteRequest {
   toUserId: string;
   message: string;
+  // the post it's sent from, left out from a profile: the server counts it toward the sender's taste
+  postId?: string;
 }
 
 // one of GET /api/invite/list: a pending invite sent to the person logged in

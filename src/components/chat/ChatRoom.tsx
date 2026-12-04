@@ -5,7 +5,7 @@ import Link from 'next/link';
 import * as stylex from '@stylexjs/stylex';
 import { PROFILE_NOT_FOUND } from '@/api/profile';
 import { usePendingMessages, useRoomMessages } from '@/hooks/useChat';
-import { useGetProfile } from '@/hooks/useProfile';
+import { useGetProfileBrief } from '@/hooks/useProfile';
 import { useVoiceCall } from '@/hooks/useVoiceCall';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
 import ChatRoomMore from '@/components/chat/ChatRoomMore';
@@ -21,7 +21,7 @@ export default function ChatRoom({ roomId }: { roomId: string }) {
   const { myId, messages, hasEarlier, loadEarlier, exists } =
     useRoomMessages(roomId);
   const pending = usePendingMessages(roomId);
-  const profile = useGetProfile(roomId);
+  const profile = useGetProfileBrief(roomId);
   const gone = profile.isError && profile.error.message === PROFILE_NOT_FOUND;
   const name = profile.data?.name || (profile.isPending ? '' : 'Someone');
   const initial = name.trim().charAt(0).toUpperCase() || '?';

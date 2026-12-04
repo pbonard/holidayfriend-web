@@ -10,6 +10,7 @@ import { queryKey } from '@/constants';
 import {
   createPost,
   deletePost,
+  dwellOnPost,
   getPostDetail,
   listNotInterestedPostIds,
   listPosts,
@@ -20,6 +21,7 @@ import {
   reportPost,
   updatePost,
 } from '@/api/post';
+import { useMyProfileBrief } from '@/hooks/useProfile';
 import type { Place, PostFeedItem } from '@/types/post';
 
 // the ids of the posts the viewer marked "Not interested", left out of the feeds
@@ -123,6 +125,10 @@ export function useReportPost() {
   return useMutation({ mutationFn: reportPost });
 }
 
+export function useDwellOnPost() {
+  return useMutation({ mutationFn: dwellOnPost });
+}
+
 // a person's posts on their profile, a page at a time as a city's. writing a post refreshes it too, it's under
 // queryKey.POST
 export function useInfiniteUserPosts(userId: string) {
@@ -143,14 +149,27 @@ export function useGetPostDetail(id: string) {
   });
 }
 
-// the row under a post's page, without what the viewer marked "Not interested", as the feeds
+// the row under a post's page, without what the viewer marked "Not interested", as the feeds, nor the viewer's own
+// posts: the server sends them too
 export function useGetRelatedPosts(id: string, place: Place) {
   const notInterested = useNotInterestedPostIds();
+  const myProfile = useMyProfileBrief();
+  const myId = myProfile.data?.id;
+  const hideHiddenAndMine = useCallback(
+    (posts: PostFeedItem[]) => {
+      const hidden = new Set(notInterested.data);
+      return posts.filter(
+        (post) => !hidden.has(post.id) && post.authorId !== myId,
+      );
+    },
+    [notInterested.data, myId],
+  );
   return useQuery({
     queryKey: [queryKey.POST, queryKey.GET_RELATED_POSTS, id, place],
     queryFn: () => listRelatedPosts(id, place),
-    select: (posts) =>
-      posts.filter((post) => !notInterested.data?.includes(post.id)),
-    enabled: !notInterested.isPending,
+    select: hideHiddenAndMine,
+    // waits for both so neither the hidden posts nor the viewer's own show for a moment. a failure to load either
+    // shows the row with them rather than none of it
+    enabled: !notInterested.isPending && !myProfile.isPending,
   });
 }

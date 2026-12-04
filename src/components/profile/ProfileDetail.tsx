@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as stylex from '@stylexjs/stylex';
 import { NotLoggedInError } from '@/api/axios';
 import { PROFILE_NOT_FOUND } from '@/api/profile';
 import { PROMPTS } from '@/constants/prompts';
 import {
+  useDwellOnProfile,
   useGetProfile,
   useMyProfileBrief,
   useReportProfile,
 } from '@/hooks/useProfile';
+import { useDwell } from '@/hooks/useDwell';
 import { useScrolled } from '@/hooks/useScrolled';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
 import BackLink from '@/components/BackLink';
@@ -41,6 +43,17 @@ export default function ProfileDetail({ userId }: { userId: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirmingReport, setConfirmingReport] = useState(false);
   const reportProfileMutation = useReportProfile();
+  // someone else's profile, there to see. the server counted the look with useGetProfile, staying on it is more
+  const viewingSomeoneElse =
+    profile.isSuccess &&
+    myProfile.data !== undefined &&
+    myProfile.data.id !== userId;
+  const dwellOnProfileMutation = useDwellOnProfile();
+  const dwellOnProfile = dwellOnProfileMutation.mutate;
+  useDwell(
+    viewingSomeoneElse,
+    useCallback(() => dwellOnProfile(userId), [dwellOnProfile, userId]),
+  );
 
   const notLoggedIn =
     profile.error instanceof NotLoggedInError ||

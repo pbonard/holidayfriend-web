@@ -64,6 +64,12 @@ export async function markNotInterested(id: string): Promise<void> {
   await axiosInstance.post('/api/post/not-interested', request);
 }
 
+// the viewer stayed on someone's post page 20 seconds: their taste moves toward it more than opening it does
+export async function dwellOnPost(id: string): Promise<void> {
+  const request: IdInterface = { id };
+  await axiosInstance.post('/api/post/dwell', request);
+}
+
 // reports someone's post, from the more button of its card or its page. the server checks it against the rules in the
 // background and deletes it when it breaks them, so it answers before that's decided
 export async function reportPost(id: string): Promise<void> {
