@@ -20,6 +20,7 @@ export const queryKey = {
   GET_PROFILE_STATUS: 'getProfileStatus',
   GET_MY_PROFILE_BRIEF: 'getMyProfileBrief',
   GET_PROFILE: 'getProfile',
+  GET_PROFILE_BRIEF: 'getProfileBrief',
   POST: 'post',
   GET_CITY_POSTS: 'getCityPosts',
   GET_USER_POSTS: 'getUserPosts',

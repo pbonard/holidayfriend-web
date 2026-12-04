@@ -17,6 +17,8 @@ export interface SayHiFormValue {
 type SayHiFormProps = {
   authorId: string;
   authorName: string;
+  // the post it's sent from, none from a profile
+  postId?: string;
   // asked a moment after it's sent: the "sent" note shows first
   onClose: () => void;
 };
@@ -26,6 +28,7 @@ type SayHiFormProps = {
 export default function SayHiForm({
   authorId,
   authorName,
+  postId,
   onClose,
 }: SayHiFormProps) {
   const sayHiForm = useForm<SayHiFormValue>({ defaultValues: { message: '' } });
@@ -47,6 +50,7 @@ export default function SayHiForm({
     sendInviteMutation.mutate({
       toUserId: authorId,
       message: formValue.message.trim(),
+      postId,
     });
   };
 

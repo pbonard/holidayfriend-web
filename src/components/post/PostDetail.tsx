@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import * as stylex from '@stylexjs/stylex';
 import { NotLoggedInError } from '@/api/axios';
 import {
   useDeletePost,
+  useDwellOnPost,
   useGetPostDetail,
   useReportPost,
 } from '@/hooks/usePost';
+import { useDwell } from '@/hooks/useDwell';
 import { useMyProfileBrief } from '@/hooks/useProfile';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
 import type { Place } from '@/types/post';
@@ -56,6 +58,14 @@ export default function PostDetail() {
   );
   const deletePostMutation = useDeletePost();
   const reportPostMutation = useReportPost();
+  // someone else's post, read 20 seconds: more than opening it, which the server counted with the GET
+  const dwellOnPostMutation = useDwellOnPost();
+  const dwellOnPost = dwellOnPostMutation.mutate;
+  const postId = params.postId;
+  useDwell(
+    post.isSuccess && !!myProfile.data && !isMine,
+    useCallback(() => dwellOnPost(postId), [dwellOnPost, postId]),
+  );
 
   const notLoggedIn =
     post.error instanceof NotLoggedInError ||
@@ -177,6 +187,7 @@ export default function PostDetail() {
             <SayHiForm
               authorId={post.data.authorId}
               authorName={post.data.authorName}
+              postId={post.data.id}
               onClose={() => setSayingHi(false)}
             />
           </Modal>
