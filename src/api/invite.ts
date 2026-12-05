@@ -10,11 +10,11 @@ export async function sendInvite(request: SendInviteRequest): Promise<void> {
 // the server's page size: a page shorter than this is the last one
 export const INVITE_PAGE_SIZE = 20;
 
-// one page of the pending invites sent to the person logged in, newest first. before is the last invite id of the
+// one page of the pending invites sent to the person logged in, newest first. cursor is the last invite id of the
 // page before, left out for the first
-export async function listInvites(before?: string): Promise<InviteListItem[]> {
+export async function listInvites(cursor?: string): Promise<InviteListItem[]> {
   const { data } = await axiosInstance.get('/api/invite/list', {
-    params: { before },
+    params: { cursor },
   });
   return data;
 }

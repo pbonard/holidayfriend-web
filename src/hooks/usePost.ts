@@ -14,6 +14,7 @@ import {
   getPostDetail,
   listNotInterestedPostIds,
   listPosts,
+  listRecommendedPosts,
   listRelatedPosts,
   listUserPosts,
   markNotInterested,
@@ -68,6 +69,9 @@ export function useDeletePost() {
       queryClient.invalidateQueries({
         queryKey: [queryKey.POST, queryKey.GET_CITY_POSTS],
       });
+      queryClient.invalidateQueries({
+        queryKey: [queryKey.POST, queryKey.GET_RECOMMENDED_POSTS],
+      });
     },
   });
 }
@@ -102,6 +106,51 @@ export function useInfiniteCityPosts(place: Place | null) {
     // a short page is the last, so there's no request for an empty one
     getNextPageParam: (lastPage) =>
       lastPage.length < POST_PAGE_SIZE ? undefined : lastPage.at(-1)?.id,
+  });
+}
+
+// the explored city's posts for the viewer, the best first, a page at a time: the next one starts after the last
+// post of the page before. without what they marked "Not interested" nor their own posts, as the related row. the
+// server makes its list again for every page and starts it over when it searched the posts again since, so a page can
+// bring back posts already loaded: a post shows once, where it came first. waits for a city, null for a tab that isn't
+// shown
+export function useInfiniteRecommendedPosts(place: Place | null) {
+  const notInterested = useNotInterestedPostIds();
+  const myProfile = useMyProfileBrief();
+  const myId = myProfile.data?.id;
+  // left out as the pages are read, as the city's feed: the next page starts after the last post the server sent
+  const hideHiddenMineAndRepeated = useCallback(
+    (data: InfiniteData<PostFeedItem[], string | undefined>) => {
+      const hidden = new Set(notInterested.data);
+      const shown = new Set<string>();
+      return {
+        ...data,
+        pages: data.pages.map((page) =>
+          page.filter((post) => {
+            if (
+              hidden.has(post.id) ||
+              post.authorId === myId ||
+              shown.has(post.id)
+            ) {
+              return false;
+            }
+            shown.add(post.id);
+            return true;
+          }),
+        ),
+      };
+    },
+    [notInterested.data, myId],
+  );
+  return useInfiniteQuery({
+    queryKey: [queryKey.POST, queryKey.GET_RECOMMENDED_POSTS, place],
+    queryFn: ({ pageParam }) => listRecommendedPosts(place!, pageParam),
+    select: hideHiddenMineAndRepeated,
+    // waits for both so neither the hidden posts nor the viewer's own show for a moment, as the related row
+    enabled: place !== null && !notInterested.isPending && !myProfile.isPending,
+    initialPageParam: undefined as string | undefined,
+    // an empty page is the last: a short one may not be, a post deleted since the server found it is left out
+    getNextPageParam: (lastPage) => lastPage.at(-1)?.id,
   });
 }
 

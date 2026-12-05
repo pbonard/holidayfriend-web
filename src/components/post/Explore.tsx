@@ -5,37 +5,45 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import * as stylex from '@stylexjs/stylex';
 import { NotLoggedInError } from '@/api/axios';
 import { useEndReached } from '@/hooks/useEndReached';
-import { useInfiniteCityPosts } from '@/hooks/usePost';
+import {
+  useInfiniteCityPosts,
+  useInfiniteRecommendedPosts,
+} from '@/hooks/usePost';
 import { useScrolled } from '@/hooks/useScrolled';
 import { useMyProfileBrief } from '@/hooks/useProfile';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
-import type { Place, PostRole } from '@/types/post';
+import type { Place } from '@/types/post';
 import CitySearch from '@/components/CitySearch';
 import ErrorText from '@/components/ErrorText';
 import StatusText from '@/components/StatusText';
 import CreatePostCard from '@/components/post/CreatePostCard';
 import PostCard from '@/components/post/PostCard';
-import RoleTabs from '@/components/RoleTabs';
+import FeedTabs, { type FeedTab } from '@/components/FeedTabs';
 import { explorePath, placeFromPath, placeLabel } from '@/utils/citySearch';
 import { readLastExplored, saveLastExplored } from '@/db/lastExplored';
 
-function roleOf(value: string | null): PostRole | undefined {
-  return value === 'local' || value === 'traveler' ? value : undefined;
+function tabOf(value: string | null): FeedTab {
+  return value === 'for-you' || value === 'local' || value === 'traveler'
+    ? value
+    : undefined;
 }
 
 // the tab stays when the city changes
-function withRole(path: string, role: PostRole | undefined) {
-  return role ? `${path}?role=${role}` : path;
+function withTab(path: string, tab: FeedTab) {
+  return tab ? `${path}?tab=${tab}` : path;
 }
 
-// the city is the path and the tab the query (/explore/jp/tokyo?role=local), so back, reload and a shared link keep them.
+// the city is the path and the tab the query (/explore/jp/tokyo?tab=local), so back, reload and a shared link keep them.
 // /explore alone goes on to the city explored last, or the first time to the one the viewer's profile is based in
 export default function Explore() {
   const router = useRouter();
   const params = useParams<{ country?: string; city?: string }>();
   const searchParams = useSearchParams();
 
-  const role = roleOf(searchParams.get('role'));
+  const tab = tabOf(searchParams.get('tab'));
+  const forYou = tab === 'for-you';
+  // the newest-first tabs' filter, everyone's for all posts
+  const role = forYou ? undefined : tab;
   const ownCity = !params.country || !params.city;
   const place =
     params.country && params.city
@@ -49,10 +57,14 @@ export default function Explore() {
         city: myProfile.data.basedInCity,
       }
     : null;
-  const posts = useInfiniteCityPosts(place);
+  // only the shown list asks: for you is the viewer's own list, the other tabs filter the city's newest
+  const cityPosts = useInfiniteCityPosts(forYou ? null : place);
+  const recommendedPosts = useInfiniteRecommendedPosts(forYou ? place : null);
+  const posts = forYou ? recommendedPosts : cityPosts;
   const loaded = posts.data?.pages.flat() ?? [];
-  // the tab filters what's loaded. a tab with few matches stays short, so the end below stays in view and the
-  // observer keeps loading pages until the screen fills or the city has no more
+  // the role tabs filter what's loaded. a tab with few matches stays short, so the end below stays in view and the
+  // observer keeps loading pages until the screen fills or the city has no more. for you's pages shrink the same way
+  // as its repeated posts are left out
   const filteredItems = role
     ? loaded.filter((post) => post.role === role)
     : loaded;
@@ -84,9 +96,9 @@ export default function Explore() {
     const path = lastExplored ? explorePath(lastExplored) : basedInPath;
     if (path) {
       // replace: back from the city must not land on /explore and be sent on again
-      router.replace(withRole(path, role));
+      router.replace(withTab(path, tab));
     }
-  }, [ownCity, basedInPath, role, router]);
+  }, [ownCity, basedInPath, tab, router]);
 
   const notLoggedIn =
     myProfile.error instanceof NotLoggedInError ||
@@ -97,8 +109,8 @@ export default function Explore() {
     }
   }, [notLoggedIn, router]);
 
-  const show = (next: Place, nextRole: PostRole | undefined, push: boolean) => {
-    const url = withRole(explorePath(next), nextRole);
+  const show = (next: Place, nextTab: FeedTab, push: boolean) => {
+    const url = withTab(explorePath(next), nextTab);
     if (push) {
       router.push(url);
     } else {
@@ -120,13 +132,13 @@ export default function Explore() {
   );
   // a new city is a new page to go back from, keeping the tab
   const search = (
-    <CitySearch globe current={place} onPick={(next) => show(next, role, true)} />
+    <CitySearch globe current={place} onPick={(next) => show(next, tab, true)} />
   );
   const tabs = (
-    <RoleTabs
-      role={role}
-      // a tab only filters the same city, so it replaces the entry instead of adding one
-      onChange={(nextRole) => place && show(place, nextRole, false)}
+    <FeedTabs
+      tab={tab}
+      // a tab only changes how the same city is shown, so it replaces the entry instead of adding one
+      onChange={(nextTab) => place && show(place, nextTab, false)}
     />
   );
 
@@ -176,7 +188,9 @@ export default function Explore() {
           ) : filteredItems.length === 0 && !hasNextPage ? (
             // only once every post is loaded: until then the next pages may still have some
             <StatusText>
-              {role === 'local'
+              {forYou
+                ? `Nothing to recommend in ${place.city} yet. Open and say hi to posts you like, and more like them will show here.`
+                : role === 'local'
                 ? `No locals have posted in ${place.city} yet.`
                 : role === 'traveler'
                   ? `No travelers have posted in ${place.city} yet.`

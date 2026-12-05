@@ -2,24 +2,29 @@ import * as stylex from '@stylexjs/stylex';
 import { auth, breakpoints } from '@/styles/tokens.stylex';
 import type { PostRole } from '@/types/post';
 
-const TABS: { value: PostRole | undefined; label: string }[] = [
+// what the explore screen shows of a city: the posts for the viewer, or everyone's, locals' or travelers', newest
+// first. undefined is everyone's
+export type FeedTab = 'for-you' | PostRole | undefined;
+
+const TABS: { value: FeedTab; label: string }[] = [
+  { value: 'for-you', label: 'For you' },
   { value: undefined, label: 'All posts' },
   { value: 'local', label: 'Locals' },
   { value: 'traveler', label: 'Travelers' },
 ];
 
-// whose posts of the city are shown, everyone's when role is undefined
-export default function RoleTabs({
-  role,
+// which posts of the city are shown
+export default function FeedTabs({
+  tab,
   onChange,
 }: {
-  role: PostRole | undefined;
-  onChange: (role: PostRole | undefined) => void;
+  tab: FeedTab;
+  onChange: (tab: FeedTab) => void;
 }) {
   return (
-    <div role="group" aria-label="Show posts of" {...stylex.props(styles.tabs)}>
+    <div role="group" aria-label="Show posts" {...stylex.props(styles.tabs)}>
       {TABS.map(({ value, label }) => {
-        const selected = value === role;
+        const selected = value === tab;
         return (
           <button
             key={label}

@@ -5,7 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { breakpoints } from '@/styles/tokens.stylex';
 import BackLink from '@/components/BackLink';
 import PostDetail from '@/components/post/PostDetail';
-import Recommendations from '@/components/post/Recommendations';
+import RelatedPostList from '@/components/post/RelatedPostList';
 import { placeFromPath } from '@/utils/citySearch';
 
 type Params = Promise<{ country: string; city: string; postId: string }>;
@@ -40,7 +40,7 @@ async function Post({ params }: { params: Params }) {
     <>
       <PostDetail />
       {/* the posts most like it */}
-      <Recommendations place={place} postId={postId} />
+      <RelatedPostList place={place} postId={postId} />
     </>
   );
 }
