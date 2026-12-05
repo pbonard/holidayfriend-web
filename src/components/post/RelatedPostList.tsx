@@ -8,7 +8,7 @@ import type { Place } from '@/types/post';
 import PostCard from '@/components/post/PostCard';
 
 // the posts most like the post, by the same kind of people: of the city, then of the rest of its country
-export default function Recommendations({
+export default function RelatedPostList({
   place,
   postId,
 }: {

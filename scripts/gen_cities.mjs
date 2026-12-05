@@ -1,12 +1,16 @@
 // Writes holidayfriend-server's backend/src/cities.rs from this app's list, so the server accepts the same cities
-// the web app offers. Run again after changing src/constants/cities.ts, then commit the server's file too:
-//   node scripts/gen_cities.mjs ../holidayfriend-server/backend/src/cities.rs
+// the web app offers, and its airflow/kmeans/cities.json, the places the kmeans job clusters. Run again after
+// changing src/constants/cities.ts, then commit the server's files too:
+//   node scripts/gen_cities.mjs ../holidayfriend-server/backend/src/cities.rs ../holidayfriend-server/airflow/kmeans/cities.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const target = process.argv[2];
-if (!target) {
-  console.error('usage: node scripts/gen_cities.mjs <path to holidayfriend-server/backend/src/cities.rs>');
+const [target, jsonTarget] = process.argv.slice(2);
+if (!target || !jsonTarget) {
+  console.error(
+    'usage: node scripts/gen_cities.mjs <path to holidayfriend-server/backend/src/cities.rs>' +
+      ' <path to holidayfriend-server/airflow/kmeans/cities.json>',
+  );
   process.exit(1);
 }
 const source = fileURLToPath(new URL('../src/constants/cities.ts', import.meta.url));
@@ -76,4 +80,6 @@ mod tests {
 `;
 
 writeFileSync(target, rust);
-console.log(`wrote ${entries.length} countries to ${target}`);
+// {"AD": ["Andorra la Vella"], …}, by code as the rust one
+writeFileSync(jsonTarget, `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`);
+console.log(`wrote ${entries.length} countries to ${target} and ${jsonTarget}`);

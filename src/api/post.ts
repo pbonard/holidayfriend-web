@@ -29,14 +29,28 @@ export async function deletePost(id: string): Promise<void> {
 // the server's page size: a page shorter than this is the last one
 export const POST_PAGE_SIZE = 5;
 
-// one page of a city's posts, locals' and travelers' both, newest first. before is the last post id of the page
+// one page of a city's posts, locals' and travelers' both, newest first. cursor is the last post id of the page
 // before, left out for the first
 export async function listPosts(
   place: Place,
-  before?: string,
+  cursor?: string,
 ): Promise<PostFeedItem[]> {
   const { data } = await axiosInstance.get('/api/post/list', {
-    params: { country: place.country, city: place.city, before },
+    params: { country: place.country, city: place.city, cursor },
+  });
+  return data;
+}
+
+// one page of the explored city's posts most like what the viewer likes, the best first: the server finds them by the
+// viewer's tastes, from the city's, its country's or everywhere's when the city has too few posts. cursor is the last
+// post id of the page before, left out for the first. an empty page is the last: a shorter one may not be, a post
+// deleted since it was found is left out of its page. none for a viewer with no taste yet
+export async function listRecommendedPosts(
+  place: Place,
+  cursor?: string,
+): Promise<PostFeedItem[]> {
+  const { data } = await axiosInstance.get('/api/post/recommended', {
+    params: { country: place.country, city: place.city, cursor },
   });
   return data;
 }
@@ -87,10 +101,10 @@ export async function listNotInterestedPostIds(): Promise<string[]> {
 // one page of a person's posts for their profile, newest first, the same size and paging as a city's
 export async function listUserPosts(
   userId: string,
-  before?: string,
+  cursor?: string,
 ): Promise<UserPostItem[]> {
   const { data } = await axiosInstance.get('/api/post/user', {
-    params: { userId, before },
+    params: { userId, cursor },
   });
   return data;
 }
